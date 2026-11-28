@@ -84,7 +84,7 @@ export function HeroUpgrades({ engine, hud, hero, close }: { engine: GameEngine 
           {vi ? 'Xác nhận đặt lại' : 'Confirm reset'}
         </button>
       </> : <>
-        <p className="hero-upgrade-tip">{vi ? 'Chơi lại màn đã qua để kiếm xu. Màn cao và nhiều sao thưởng nhiều xu hơn.' : 'Replay cleared trails for coins. Higher levels and more stars pay more.'}</p>
+        <p className="hero-upgrade-tip">{vi ? 'Chơi lại màn đã qua để kiếm thêm xu.' : 'Replay cleared trails for more coins.'}</p>
         <button type="button" className="hero-reset-button" disabled={!engine || spent === 0} onClick={() => setResetSpent(spent)}>
           {vi ? 'Đặt lại nâng cấp' : 'Reset upgrades'}
         </button>

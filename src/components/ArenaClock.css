@@ -1,0 +1,63 @@
+/* Leg countdown on top of the arena (ArenaClock.tsx). Never takes pointer input. */
+.arena-clock {
+  position: absolute; z-index: 6; top: 4px; left: 50%; transform: translateX(-50%);
+  display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 12px; row-gap: 3px;
+  min-width: 230px; padding: 3px 12px 5px; box-sizing: border-box;
+  background: #0d1a14e8; border: 3px solid #8a8f68; box-shadow: 0 0 0 2px #0a120d, 0 4px 0 #050b08aa;
+  color: #f3e3b4; font-family: 'Second Me Pixel', monospace; pointer-events: none;
+  text-shadow: 2px 2px #0a120d;
+}
+.arena-clock-label { font-size: 15px; letter-spacing: .4px; color: #d7d9b5; white-space: nowrap; }
+.arena-clock strong { justify-self: end; font-size: 27px; line-height: 1; font-variant-numeric: tabular-nums; color: #f6dc93; }
+.arena-clock strong small { font-size: 17px; margin-left: 2px; }
+.arena-clock-track { grid-column: 1 / -1; display: block; height: 7px; background: #24301f; border: 1px solid #0a120d; }
+.arena-clock-track > i { display: block; height: 100%; background: #b9c96f; transition: width .2s linear; }
+
+.arena-clock-warn { border-color: #e2b04f; background: #2d2410ee; animation: arena-clock-pulse 1s ease-in-out infinite; }
+.arena-clock-warn strong { color: #ffd363; }
+.arena-clock-warn .arena-clock-track > i { background: #e7b24a; }
+.arena-clock-urgent { border-color: #ff6a52; background: #3a1210f0; animation: arena-clock-pulse .5s ease-in-out infinite; }
+.arena-clock-urgent strong { color: #ffb3a2; font-size: 30px; }
+.arena-clock-urgent .arena-clock-track > i { background: #ff6a52; }
+@keyframes arena-clock-pulse { 50% { transform: translateX(-50%) scale(1.08); } }
+
+/* The middle-of-the-arena call-out: a banner at 10 s, a big number for each of the last five seconds. */
+.arena-countdown {
+  position: absolute; z-index: 6; left: 50%; top: 26%; transform: translateX(-50%);
+  pointer-events: none; font-family: 'Second Me Pixel', monospace; text-align: center; white-space: nowrap;
+}
+.arena-countdown-warn span {
+  display: inline-block; padding: 8px 18px; font-size: 26px; color: #ffe08a;
+  background: #2d2410d9; border: 3px solid #e2b04f; text-shadow: 2px 2px #1a1206;
+  animation: arena-banner 2.2s ease-out both;
+}
+.arena-countdown-urgent b {
+  display: block; font-size: 120px; line-height: 1; color: #ff7a5f; font-weight: 400;
+  text-shadow: 5px 5px #2a0806, 0 0 24px #ff5a3f99;
+  animation: arena-count 1s ease-out both;
+}
+@keyframes arena-banner { 0% { opacity: 0; transform: scale(.8); } 12%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes arena-count { 0% { opacity: 0; transform: scale(1.6); } 18% { opacity: .95; transform: none; } 100% { opacity: 0; transform: scale(.9); } }
+
+.arena-time-vignette {
+  position: absolute; z-index: 5; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 60px 18px #ff2a1a66;
+  animation: arena-vignette 1s ease-in-out infinite;
+}
+@keyframes arena-vignette { 50% { opacity: .35; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .arena-clock-warn, .arena-clock-urgent, .arena-countdown-warn span, .arena-countdown-urgent b, .arena-time-vignette { animation: none; }
+}
+
+/* The sidebar clock card follows the same colours. */
+.level-one-stat strong.warn { color: #ffd363; }
+.level-one-stat strong.urgent { color: #ff8a70; animation: arena-side-blink .5s steps(2) infinite; }
+@keyframes arena-side-blink { 50% { opacity: .45; } }
+/* Touch layout: its top clock turns amber, then red. */
+.adventure-app .adventure-hud .leg-clock.warn { border-color: #e2b04f !important; }
+.adventure-app .adventure-hud .leg-clock.warn strong { color: #ffd363 !important; }
+.adventure-app .adventure-hud .leg-clock.urgent strong { color: #ff8a70 !important; animation: arena-side-blink .5s steps(2) infinite; }
+
+/* A first-time "MỚI" card sits under the clock instead of on top of it. */
+.game-stage:has(.arena-clock) > .new-mechanic { translate: 0 54px; }

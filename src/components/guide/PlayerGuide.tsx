@@ -10,6 +10,7 @@ import { GuideFigure, Label, shots, type ShotInfo } from './GuideFigure.tsx';
 import { GUIDE_TOPICS, type GuideTopic } from '../../game/logic/tutorials.ts';
 import { LEVELS } from '../../game/logic/levels.ts';
 import { translate } from '../../i18n.ts';
+import { EchoLesson } from '../EchoLesson.tsx';
 import './PlayerGuide.css';
 
 const READ_KEY = 'second-me-guide-read-v1';
@@ -35,6 +36,7 @@ export function PlayerGuide({ lang, topic, onClose, onReplayTutorial,progress }:
   const [at, setAt] = useState(start);
   const [query, setQuery] = useState('');
   const [drawer, setDrawer] = useState(false);
+  const [echoLesson, setEchoLesson] = useState(false);
   const [zoom, setZoom] = useState<{ fig: Figure; extra?: (info: ShotInfo) => React.ReactNode } | null>(null);
   const [read, setRead] = useState(readStore);
   const root = useRef<HTMLDivElement>(null), main = useRef<HTMLElement>(null), search = useRef<HTMLInputElement>(null);
@@ -61,7 +63,7 @@ export function PlayerGuide({ lang, topic, onClose, onReplayTutorial,progress }:
     const onKey = (e: KeyboardEvent) => {
       const typing = e.target instanceof HTMLInputElement;
       e.stopPropagation();   // nothing reaches the game while the guide is open
-      if (e.key === 'Escape') { e.preventDefault(); if (zoom) setZoom(null); else if (drawer) setDrawer(false); else onClose(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); if (echoLesson) setEchoLesson(false); else if (zoom) setZoom(null); else if (drawer) setDrawer(false); else onClose(); return; }
       if (typing) return;
       if (e.key === '/') { e.preventDefault(); search.current?.focus(); }
       else if (e.key === 'ArrowRight' && !zoom) { e.preventDefault(); step(1); }
@@ -77,7 +79,7 @@ export function PlayerGuide({ lang, topic, onClose, onReplayTutorial,progress }:
     window.addEventListener('keydown', onKey, true);
     window.addEventListener('keyup', block, true);
     return () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('keyup', block, true); previous?.focus?.(); };
-  }, [zoom, drawer, index, onClose]);
+  }, [zoom, drawer, index, onClose, echoLesson]);
 
   const nav = <nav className="player-guide-nav" aria-label={vi ? 'Mục lục' : 'Contents'}>
     <label className="player-guide-search"><Search aria-hidden="true"/><input ref={search} type="search" value={query} onChange={e => setQuery(e.target.value)}
@@ -99,6 +101,7 @@ export function PlayerGuide({ lang, topic, onClose, onReplayTutorial,progress }:
         <button type="button" className="player-guide-menu" onClick={() => setDrawer(!drawer)} aria-expanded={drawer} aria-label={vi ? 'Mục lục' : 'Contents'}><Menu aria-hidden="true"/></button>
         <span className="player-guide-crest"><BookOpen aria-hidden="true"/></span>
         <div><small>{vi ? 'SỔ TAY TIẾNG VỌNG' : 'THE ECHO FIELD GUIDE'}</small><strong id="player-guide-title">{vi ? 'Hướng dẫn chơi' : 'How to play'}</strong></div>
+        <button type="button" className="player-guide-keys" onClick={() => setEchoLesson(true)}><span>{vi ? 'Xem Echo' : 'Echo lesson'}</span></button>
         <button type="button" className="player-guide-keys" onClick={() => go('controls', 'pc')}><Keyboard aria-hidden="true"/><span>{vi ? 'Tra phím' : 'Keys'}</span></button>
         <button type="button" className="player-guide-close" onClick={onClose} aria-label={vi ? 'Đóng sổ tay' : 'Close the guide'}><X aria-hidden="true"/><span>{vi ? 'Đóng' : 'Close'}</span></button>
       </header>
@@ -118,6 +121,7 @@ export function PlayerGuide({ lang, topic, onClose, onReplayTutorial,progress }:
         </main>
       </div>
     </div>
+    {echoLesson && <EchoLesson onClose={() => setEchoLesson(false)} vi={vi} still={false}/>}
     {zoom && <div className="player-guide-zoom" role="dialog" aria-modal="true" aria-label={zoom.fig.alt[lang]} onClick={() => setZoom(null)}>
       <button type="button" className="player-guide-close" onClick={() => setZoom(null)} aria-label={vi ? 'Đóng ảnh' : 'Close picture'}><X aria-hidden="true"/></button>
       <div className="player-guide-zoom-frame" onClick={e => e.stopPropagation()}><GuideFigure fig={zoom.fig} lang={lang} extra={zoom.extra} large/></div>

@@ -14,3 +14,4 @@ tools/voice/audition/
 work/
 # Graphify knowledge graph output (/graphify)
 graphify-out/
+tools/ui-test-shots/

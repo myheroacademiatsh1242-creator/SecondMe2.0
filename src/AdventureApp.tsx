@@ -89,6 +89,7 @@ export default function AdventureApp({ prepare }: { prepare?: (engine: GameEngin
   useEffect(() => {
     const engine = new GameEngine(); ref.current = engine;
     engine.tutorialEnabled = true;
+    engine.echoLessonEnabled = true;
     // In-match help is the key prompt by the hero and the "new here" card (KeyPromptLayer); no blocking briefing or coach pop-ups.
     engine.missionBriefingEnabled = false;
     engine.touchControls = touchControls;

@@ -95,3 +95,17 @@
 /* Locked map stops keep their number, with a small lock tucked in the corner, so the route order is readable. */
 .journey-lobby .journey-stop>.stop-lock{position:absolute;z-index:2;left:50%;top:50%;margin:8px 0 0 9px;display:grid;place-items:center;width:17px;height:17px;background:#0c1810;border:2px solid #6d8a74;color:#c4d6c8;pointer-events:none}
 .journey-lobby .journey-stop>.stop-lock svg{width:11px;height:11px}
+
+/* Text grows with the screen (vite.config.ts readableText), so the camp column grows with it on wide screens. */
+@media(min-width:1400px){.journey-lobby.journey-lobby .journey-layout.journey-layout{grid-template-columns:clamp(280px,21vw,396px) minmax(0,1fr)}}
+/* Short windows: tighter kit cards so the camp column fits without scrolling. */
+@media(max-height:820px) and (min-height:481px){
+ .journey-lobby.journey-lobby .integrated-camp .rest-kit{padding:5px 8px;min-height:0}
+ .journey-lobby.journey-lobby .integrated-camp .rest-departure{padding:8px 10px}
+ .journey-lobby.journey-lobby .integrated-camp .rest-scene{margin-bottom:40px;aspect-ratio:2.2/1!important;background-size:cover!important;background-position:center 70%!important}
+ .journey-lobby.journey-lobby .integrated-camp{gap:8px!important;padding-top:10px!important;padding-bottom:8px!important}
+ .journey-lobby.journey-lobby .integrated-camp>:is(.frost-back,.rest-heading,.rest-kit,.rest-departure){margin-top:0!important;margin-bottom:0!important}
+ .journey-lobby.journey-lobby .integrated-camp .rest-departure>span{display:none}
+ /* the heading already shows the count (0 / 6) */
+ .journey-lobby.journey-lobby .integrated-camp .rest-progress{display:none}
+}

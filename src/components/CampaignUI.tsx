@@ -44,6 +44,8 @@ import type { GameEngine, HUDState } from '../game/GameEngine.ts';
 import { MECHANICAL_ENABLED } from '../game/logic/campaign.ts';
 import { LEVELS } from '../game/logic/levels.ts';
 import { NewDot } from './FeatureIntro.tsx';
+import { ArenaClock } from './ArenaClock.tsx';
+import { EchoLesson, EchoSteps } from './EchoLesson.tsx';
 
 function CoinIcon() { return <img className="raccoon-coin" src={`${import.meta.env.BASE_URL}assets/ui/raccoon-coin.png`} alt="" aria-hidden="true"/>; }
 
@@ -709,12 +711,13 @@ export function AdventureHUD({ engine, hud }: { engine: GameEngine | null; hud: 
       {(hud.echoCount>0 || hud.echoDurationMs>0) && <div className="echo-timeline" aria-label="Echo timeline"><span>ECHO {hud.echoCount}/{hud.echoLimit} · {hud.echoCharges} {hud.language==='vi'?'lượt':'charges'} · {Math.ceil(hud.echoStability)} {hud.language==='vi'?'ổn định':'stability'}</span>{hud.echoDurationMs>0 && <div className="echo-timeline-track"><i style={{left:`${Math.min(100,hud.echoElapsedMs/hud.echoDurationMs*100)}%`}}/>{hud.echoEvents.map((event,index)=><b key={index} style={{left:`${Math.min(100,event.time/hud.echoDurationMs*100)}%`}} title={`${event.kind} · ${(event.time/1000).toFixed(1)}s`}>{event.kind==='attack'?'✦':'◆'}</b>)}</div>}</div>}
     </div>
       <div className="hud-tools"><span className="hud-wallet"><CoinIcon/> {hud.coins} · +2s ×{hud.carriedItems?.find(item=>item?.id==='time')?.count ?? 0}</span><button aria-label={hud.language==='vi'?'Sổ tay hướng dẫn':'Guide'} title={hud.language==='vi'?'Sổ tay hướng dẫn':'Guide'} onClick={() => engine?.openGuide()}><BookOpen size={17}/></button><button aria-label={hud.language==='vi'?'Túi đồ':'Inventory'} data-tutorial="bag" aria-keyshortcuts="Tab" title={hud.language==='vi'?'Túi đồ · Tab':'Inventory · Tab'} onClick={openBag}><Backpack size={17}/><NewDot feature="bag" show={false} acquired={hud.newItems || hud.newRunes}/></button><button aria-label={hud.language==='vi'?'Tạm dừng':'Pause game'} title="Esc" onClick={() => engine?.pauseGame()}><Pause size={17}/></button></div>
-    {hud.legTimeRemaining !== null && <div className={'leg-clock ' + (hud.legTimeRemaining <= 2 ? 'urgent' : '')} role="timer" aria-label="Thời gian đến điểm kế tiếp"><div><span>{hud.checkpointIndex < hud.checkpointCount ? (hud.language==='vi'?`ĐẾN ẤN THẠCH ${hud.checkpointIndex+1} / ${hud.checkpointCount}`:`REACH RUNE ${hud.checkpointIndex+1} / ${hud.checkpointCount}`) : (hud.language==='vi'?'ĐẾN CỔNG THOÁT':'REACH EXIT')}</span><strong>{hud.legTimeRemaining.toFixed(1)}<small>s</small></strong></div><div className="leg-track"><i style={{width: `${Math.min(100,hud.legTimeRemaining/(hud.legTimeBudget??16)*100)}%`}}/></div><p>{hud.slowed ? (hud.language==='vi'?'DÂY LEO · TỐC ĐỘ −45%':'VINES · SPEED −45%') : (hud.exitOpen ? (hud.language==='vi'?'LỐI THOÁT ĐÃ MỞ · BƯỚC VÀO CỔNG!':'EXIT OPEN · ENTER PORTAL!') : hud.finalGateCrossed ? ((hud.exitBlockingEnemiesRemaining??0)>0?(hud.language==='vi'?`CÒN ${hud.exitBlockingEnemiesRemaining} LÍNH GÁC · HẠ ĐỂ MỞ CỔNG`:`${hud.exitBlockingEnemiesRemaining} GUARDS · CLEAR TO OPEN EXIT`):(hud.language==='vi'?'KÍCH HOẠT ĐỦ ẤN ĐỂ MỞ LỐI THOÁT':'ACTIVATE ALL RUNES TO OPEN EXIT')) : hud.finalGateNeedsRelease ? (hud.language==='vi'?'CỔNG CUỐI · NHẢ ẤN ĐÁNH DẤU':'FINAL GATE · RELEASE MARKED RUNE') : (hud.language==='vi'?`ẤN CỔNG CUỐI: ${hud.runesHeld??0} / ${hud.runesRequired??0}`:`FINAL SEALS: ${hud.runesHeld??0} / ${hud.runesRequired??0}`))}</p></div>}
+    {hud.legTimeRemaining !== null && <div className={'leg-clock ' + (hud.legTimeRemaining <= 5 ? 'urgent' : hud.legTimeRemaining <= 10 ? 'warn' : '')} role="timer" aria-label="Thời gian đến điểm kế tiếp"><div><span>{hud.checkpointIndex < hud.checkpointCount ? (hud.language==='vi'?`ĐẾN ẤN THẠCH ${hud.checkpointIndex+1} / ${hud.checkpointCount}`:`REACH RUNE ${hud.checkpointIndex+1} / ${hud.checkpointCount}`) : (hud.language==='vi'?'ĐẾN CỔNG THOÁT':'REACH EXIT')}</span><strong>{hud.legTimeRemaining.toFixed(1)}<small>s</small></strong></div><div className="leg-track"><i style={{width: `${Math.min(100,hud.legTimeRemaining/(hud.legTimeBudget??16)*100)}%`}}/></div><p>{hud.slowed ? (hud.language==='vi'?'DÂY LEO · TỐC ĐỘ −45%':'VINES · SPEED −45%') : (hud.exitOpen ? (hud.language==='vi'?'LỐI THOÁT ĐÃ MỞ · BƯỚC VÀO CỔNG!':'EXIT OPEN · ENTER PORTAL!') : hud.finalGateCrossed ? ((hud.exitBlockingEnemiesRemaining??0)>0?(hud.language==='vi'?`CÒN ${hud.exitBlockingEnemiesRemaining} LÍNH GÁC · HẠ ĐỂ MỞ CỔNG`:`${hud.exitBlockingEnemiesRemaining} GUARDS · CLEAR TO OPEN EXIT`):(hud.language==='vi'?'KÍCH HOẠT ĐỦ ẤN ĐỂ MỞ LỐI THOÁT':'ACTIVATE ALL RUNES TO OPEN EXIT')) : hud.finalGateNeedsRelease ? (hud.language==='vi'?'CỔNG CUỐI · NHẢ ẤN ĐÁNH DẤU':'FINAL GATE · RELEASE MARKED RUNE') : (hud.language==='vi'?`ẤN CỔNG CUỐI: ${hud.runesHeld??0} / ${hud.runesRequired??0}`:`FINAL SEALS: ${hud.runesHeld??0} / ${hud.runesRequired??0}`))}</p></div>}
     {hud.legTimeRemaining === null && !boss && <div className="leg-clock run-clock" role="timer" aria-label={hud.language==='vi'?'Thời gian màn chơi':'Level time'}><div><span>{hud.language==='vi'?'THỜI GIAN MÀN CHƠI':'LEVEL TIME'}</span><strong>{Math.floor(hud.elapsedLevelTime/60).toString().padStart(2,'0')}:{Math.floor(hud.elapsedLevelTime%60).toString().padStart(2,'0')}</strong></div><p>{hud.devUnlocked||hud.training?(hud.language==='vi'?'KHÔNG GIỚI HẠN · CHẾ ĐỘ TẬP':'NO TIME LIMIT · PRACTICE'):(hud.language==='vi'?'THỜI GIAN ĐÃ CHƠI':'ELAPSED TIME')}</p></div>}
     {boss && <div className="boss-bar"><div><span>{hud.bossKind==='demon'?'QUỶ TÂM HỎA':'THỦ VỆ BĂNG'}</span><small>{hud.bossHp} / {hud.bossMaxHp??GUARDIAN_HP} · {translate('GIAI ĐOẠN',hud.language)} {hud.bossPhase} / 3</small></div><div className="health-track boss-segments" role="progressbar" aria-label="Máu boss" aria-valuenow={hud.bossHp} aria-valuemin={0} aria-valuemax={hud.bossMaxHp??GUARDIAN_HP}><i style={{ width: `${hud.bossHp/(hud.bossMaxHp??GUARDIAN_HP)*100}%` }}/>{[1,2,3].map(k=><b key={k} className={hud.bossHp>k*(hud.bossMaxHp??GUARDIAN_HP)/4?'':'spent'} style={{left:`${k*25}%`}}/>)}</div><p className="boss-armor">{hud.bossKind==='demon'?(hud.demonStunned?(hud.language==='vi'?'SƠ HỞ CHOÁNG · SÁT THƯƠNG ×2.5 · ĐÁNH NGAY!':'STUNNED · 2.5× DAMAGE · STRIKE NOW!'):hud.demonRitual?(hud.language==='vi'?'TẾ LỄ NGUYÊN TỐ · ĐỨNG LÊN TRỤ ĐỂ PHONG ẤN!':'RITUAL · STAND ON CORE TO SEAL!'):hud.demonHeatShield?(hud.language==='vi'?'GIÁP KHÁNG HỎA · DỤ BOSS HÚC VÀO TRỤ TẢN NHIỆT!':'HEAT SHIELD · BAIT BOSS INTO COOLING VENT!'):hud.bossVulnerable?(hud.language==='vi'?'SƠ HỞ · PHẢN CÔNG +35%':'OPENING · DAMAGE +35%'):(hud.language==='vi'?'NÉ VÙNG CAM · DỤ BOSS ĐÁNH ECHO':'EVADE ORANGE ZONES · BAIT ATTACKS ON ECHO')):hud.pillarsRemaining>0?(hud.language==='vi'?`PHÁ ${hud.pillarsRemaining} TRỤ · GIÁP ${hud.bossArmor}`:`BREAK ${hud.pillarsRemaining} PILLARS · ARMOR ${hud.bossArmor}`):hud.bossVulnerable?(hud.language==='vi'?'SƠ HỞ · SÁT THƯƠNG +35%':'OPENING · DAMAGE +35%'):(hud.bossShieldAt??0)>0?(hud.language==='vi'?`KHIÊN KẾ TIẾP · ${hud.bossShieldAt} HP`:`NEXT SHIELD · ${hud.bossShieldAt} HP`):(hud.language==='vi'?'ĐOẠN MÁU CUỐI':'FINAL HEALTH BAR')}</p></div>}
     </div>
     <div className="hud-alerts">
-      {hud.bannerMessage && <div className={'hud-banner ' + (boss ? 'boss-banner' : 'trail-banner')}>{hud.bannerMessage}</div>}
+      {(engine?.currentLevel.id ?? 99) <= 2 && <EchoSteps action={hud.trailAction} vi={hud.language === 'vi'}/>}
+        {hud.bannerMessage && <div className={'hud-banner ' + (boss ? 'boss-banner' : 'trail-banner')}>{hud.bannerMessage}</div>}
       {hud.activeBuff && <div className="combat-buff">{hud.activeBuff}</div>}
       {hud.dissonanceSeconds>0 && <div className="combat-buff" role="status">RẠN VỠ {hud.dissonanceSeconds.toFixed(1)} / 5s · Gọi Echo để bảo hộ</div>}
     </div>
@@ -724,6 +727,7 @@ export function AdventureHUD({ engine, hud }: { engine: GameEngine | null; hud: 
 
     {/* Selected runes are managed and activated inside Inventory. */}
     {inventory}
+    {hud.echoLessonOpen && <EchoLesson onClose={() => engine?.closeEchoLesson()} vi={hud.language === 'vi'} still={hud.reducedMotion}/>}
   </div>);
 }
 
@@ -738,7 +742,7 @@ function LevelOneHUD({ engine, hud, openBag, inventory, winter }: { engine: Game
         <div className="level-one-stat"><small>{vi ? 'MÀN CHƠI' : 'LEVEL'}</small><strong>{engine?.isChristmasTrail?'NOEL':hud.training ? 'DEV' : <>{String(engine?.currentLevel.id ?? 1).padStart(2, '0')} <em>/ {String(LEVELS.length).padStart(2, '0')}</em></>}</strong></div>
         {/* One clock, in the same card style as the level: the leg countdown on timed levels, elapsed time otherwise. */}
         {hud.legTimeRemaining !== null
-          ? <div className="level-one-stat level-one-clock" role="timer" aria-label={vi ? 'Thời gian còn lại' : 'Time remaining'}><small>{vi ? 'CÒN LẠI' : 'TIME LEFT'}</small><strong className={hud.legTimeRemaining <= 5 ? 'urgent' : undefined}>{hud.legTimeRemaining.toFixed(1)}<em>s</em></strong></div>
+          ? <div className="level-one-stat level-one-clock" role="timer" aria-label={vi ? 'Thời gian còn lại' : 'Time remaining'}><small>{vi ? 'CÒN LẠI' : 'TIME LEFT'}</small><strong className={hud.legTimeRemaining <= 5 ? 'urgent' : hud.legTimeRemaining <= 10 ? 'warn' : undefined}>{hud.legTimeRemaining.toFixed(1)}<em>s</em></strong></div>
           : <div className="level-one-stat"><small>{vi ? 'THỜI GIAN' : 'ELAPSED'}</small><strong>{time}</strong></div>}
         {boss && (
           <div className="level-one-stat"><small>{vi ? 'MÁU BOSS' : 'BOSS HP'}</small><strong>{hud.bossHp} <em>/ {hud.bossMaxHp ?? 240}</em></strong></div>
@@ -764,8 +768,10 @@ function LevelOneHUD({ engine, hud, openBag, inventory, winter }: { engine: Game
       <div className="level-one-heading"><strong>{hud.levelSubtitle}</strong></div>
     </header>
     <div className="level-one-arena-overlay">
+      {hud.legTimeRemaining !== null && !boss && <ArenaClock seconds={hud.legTimeRemaining} budget={hud.legTimeBudget ?? 16} vi={vi} label={hud.checkpointIndex < hud.checkpointCount ? (vi?`ĐẾN ẤN ${hud.checkpointIndex+1}/${hud.checkpointCount}`:`RUNE ${hud.checkpointIndex+1}/${hud.checkpointCount}`) : (vi?'ĐẾN CỔNG THOÁT':'TO THE EXIT')}/>}
       {boss && <div className="boss-bar"><div><span>{hud.bossKind === 'demon' ? 'QUỶ TÂM HỎA' : 'THỦ VỆ BĂNG'}</span><small>{hud.bossHp} / {hud.bossMaxHp ?? 240} · {translate('GIAI ĐOẠN', hud.language)} {hud.bossPhase} / 3</small></div><div className="health-track boss-segments" role="progressbar" aria-label="Máu boss" aria-valuenow={hud.bossHp} aria-valuemin={0} aria-valuemax={hud.bossMaxHp ?? 240}><i style={{ width: `${hud.bossHp / (hud.bossMaxHp ?? 240) * 100}%` }}/>{[1, 2, 3].map(k => <b key={k} className={hud.bossHp > k * (hud.bossMaxHp ?? 240) / 4 ? '' : 'spent'} style={{ left: `${k * 25}%` }}/>)}</div><p className="boss-armor">{hud.bossKind === 'demon' ? (hud.demonStunned ? (vi ? 'SƠ HỞ CHOÁNG · SÁT THƯƠNG ×2.5 · ĐÁNH NGAY!' : 'STUNNED · 2.5× DAMAGE · STRIKE NOW!') : hud.demonRitual ? (vi ? 'TẾ LỄ NGUYÊN TỐ · ĐỨNG LÊN TRỤ ĐỂ PHONG ẤN!' : 'RITUAL · STAND ON CORE TO SEAL!') : hud.demonHeatShield ? (vi ? 'GIÁP KHÁNG HỎA · DỤ BOSS HÚC VÀO TRỤ TẢN NHIỆT!' : 'HEAT SHIELD · BAIT BOSS INTO COOLING VENT!') : hud.bossVulnerable ? (vi ? 'SƠ HỞ · PHẢN CÔNG +35%' : 'OPENING · DAMAGE +35%') : (vi ? 'NÉ VÙNG CAM · DỤ BOSS ĐÁNH ECHO' : 'EVADE ORANGE ZONES · BAIT ATTACKS ON ECHO')) : hud.pillarsRemaining > 0 ? (vi ? `PHÁ ${hud.pillarsRemaining} TRỤ · GIÁP ${hud.bossArmor}` : `BREAK ${hud.pillarsRemaining} PILLARS · ARMOR ${hud.bossArmor}`) : hud.bossVulnerable ? (vi ? 'SƠ HỞ · SÁT THƯƠNG +35%' : 'OPENING · DAMAGE +35%') : (hud.bossShieldAt ?? 0) > 0 ? (vi ? `KHIÊN KẾ TIẾP · ${hud.bossShieldAt} HP` : `NEXT SHIELD · ${hud.bossShieldAt} HP`) : (vi ? 'ĐOẠN MÁU CUỐI' : 'FINAL HEALTH BAR')}</p></div>}
       <div className="hud-alerts">
+        {(engine?.currentLevel.id ?? 99) <= 2 && <EchoSteps action={hud.trailAction} vi={hud.language === 'vi'}/>}
         {hud.bannerMessage && <div className={'hud-banner ' + (boss ? 'boss-banner' : 'trail-banner')}>{hud.bannerMessage}</div>}
         {hud.activeBuff && <div className="combat-buff">{hud.activeBuff}</div>}
         {hud.dissonanceSeconds > 0 && <div className="combat-buff" role="status">RẠN VỠ {hud.dissonanceSeconds.toFixed(1)} / 5s · Gọi Echo để bảo hộ</div>}
@@ -776,6 +782,7 @@ function LevelOneHUD({ engine, hud, openBag, inventory, winter }: { engine: Game
       {!inventory && !hud.bossIntroduction && <CombatActionBar engine={engine} hud={hud}/>}
     </aside>
     {inventory}
+    {hud.echoLessonOpen && <EchoLesson onClose={() => engine?.closeEchoLesson()} vi={hud.language === 'vi'} still={hud.reducedMotion}/>}
   </div>);
 }
 
@@ -804,7 +811,11 @@ function DefeatScreen({engine,hud}:{engine:GameEngine|null;hud:HUDState}){
  const vi=hud.language==='vi',timeout=hud.defeatReason==='timeout',boss=engine?.boss;
  const art=timeout?'timeout':hud.characterClass==='swordsman'?'swordsman':'mage';
  const panelArt=usePanelArt(PANEL_ART.defeat[art]);
- const hint = timeout
+ // Out of time with no Echo out usually means the gate was never opened: say how, step by step.
+ const noEcho = timeout && !boss && (engine?.echoes.length ?? 0) === 0 && (engine?.currentLevel.doors.length ?? 0) > 0;
+ const hint = noEcho
+  ? (vi ? 'Cổng chỉ mở khi có người đứng trên ấn. Nhấn E, đi lên ấn, nhấn E để lưu, rồi Q gọi Echo giữ ấn và bạn đi qua.' : 'A gate opens only while someone stands on its rune. Press E, walk onto the rune, press E to save, then Q: the Echo holds it while you go through.')
+  : timeout
   ? (vi ? `Chạm ấn kế tiếp để nạp lại giờ. Mảnh thời gian cộng ${SHARD_BONUS} giây.` : `Reach the next rune to refill the timer. Time shards add ${SHARD_BONUS} seconds.`)
   : boss?.kind==='demon'
    ? (vi ? 'Phong ấn lõi và dùng Echo dụ boss lao vào trụ tản nhiệt. Tấn công khi boss choáng.' : 'Seal the cores and use an Echo to bait the boss into a cooling vent. Strike while it is stunned.')

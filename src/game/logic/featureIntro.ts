@@ -7,10 +7,10 @@
 export type FeatureId = 'shop' | 'chest' | 'bag' | 'runes';
 
 export const FEATURE_TIPS: Record<FeatureId, { vi: string; en: string }> = {
-  shop: { vi: 'Đổi xu lấy vật phẩm và trang phục. Rương thưởng nằm ở tab Rương.', en: 'Spend coins on items and outfits. Reward chests are in the Chest tab.' },
-  chest: { vi: 'Mỗi lượt mở tốn tinh thể. Bấm Xem tỉ lệ để biết xác suất trước khi mở.', en: 'Each draw costs crystals. Check the rates before you open one.' },
-  bag: { vi: 'Chọn tối đa 3 loại vật phẩm mang vào trận, rồi dùng bằng phím 1–3.', en: 'Pick up to 3 item types to bring into battle, then use them with keys 1–3.' },
-  runes: { vi: 'Lắp tối đa 4 ấn. Trong trận, bấm ấn ở thanh trái để kích hoạt (tốn 1 ấn).', en: 'Equip up to 4 runes. In battle, click a rune on the left rail to activate it (uses 1).' },
+  shop: { vi: 'Đổi xu lấy vật phẩm và trang phục.', en: 'Spend coins on items and outfits. Reward chests are in the Chest tab.' },
+  chest: { vi: 'Mỗi lượt mở tốn tinh thể. Xem tỉ lệ trước khi mở.', en: 'Each draw costs crystals. Check the rates before you open one.' },
+  bag: { vi: 'Mang tối đa 3 vật phẩm. Trong trận bấm 1–3.', en: 'Pick up to 3 item types to bring into battle, then use them with keys 1–3.' },
+  runes: { vi: 'Tối đa 4 ấn. Trong trận, bấm ấn để dùng.', en: 'Up to 4 runes. Click one in battle to use it.' },
 };
 
 export const FEATURE_KEY = 'second-me-seen-features-v1';

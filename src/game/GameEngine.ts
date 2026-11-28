@@ -23,7 +23,7 @@ import {ICE_MAGIC,ENEMY_CHILL,FROST_STRIKE,insideIceRay,type FrostZone} from './
 import { puzzleBalance, SHARD_BONUS, ENEMY_TIME_BONUS, PUZZLE_HINTS, GUARDIAN_HP, BOSS_PLAYER_DAMAGE, SWORD_WAVE_RANGE, encounterBalance } from './logic/balance.ts';
 import { heroStats, type HeroRanks, type HeroUpgradeStat } from './logic/heroUpgrades.ts';
 import { TutorialDirector, levelMechanicTopics, type GuideTopic } from './logic/tutorials.ts';
-import { PracticeProgress, PRACTICE_LEVEL_ID } from './logic/practiceGround.ts';
+import { PracticeProgress, PRACTICE_LEVEL_ID, practiceTask } from './logic/practiceGround.ts';
 import { crossedGateTowardExit, isPuzzleExitOpen } from './logic/puzzle.ts';
 /**
  * @license
@@ -97,6 +97,7 @@ export const CLASS_SKILLS: Record<CharacterClass, CombatSkill[]> = { mage: ['fir
 export interface HUDState {
   missionBriefing?:boolean;
   trailAction?: TrailAction;
+  echoLessonOpen?: boolean;
   outfits?:Record<OutfitHero,OutfitId>;
   ownedNoelSkins?:OutfitHero[];
   ownedOutfits?:ShopOutfitId[];
@@ -364,6 +365,21 @@ export class GameEngine {
     this.practiceLast = { x: me.x, y: me.y, attack: this.attackCooldown, skill: this.skillCooldown, dodge: this.dodgeTime };
   }
   public tutorialEnabled = false;
+  /**
+   * The Echo lesson: a paused, illustrated card shown the first time the hero reaches the Echo station of the
+   * practice ground, so a new player sees what an Echo is before being asked to record one.
+   */
+  public echoLessonOpen = false;
+  /** Set by the app (AdventureApp); off in tests and headless runs so play is never paused by a card nobody sees. */
+  public echoLessonEnabled = false;
+  private static readonly ECHO_LESSON_KEY = 'second-me-echo-lesson-v1';
+  private get echoLessonSeen() { try { return localStorage.getItem(GameEngine.ECHO_LESSON_KEY) === '1'; } catch { return false; } }
+  public openEchoLesson() { this.echoLessonOpen = true; this.heldKeys.clear(); this.notifyHUD(); }
+  public closeEchoLesson() {
+    this.echoLessonOpen = false; this.heldKeys.clear();
+    try { localStorage.setItem(GameEngine.ECHO_LESSON_KEY, '1'); } catch { /* storage can be unavailable */ }
+    this.notifyHUD();
+  }
   public dismissGuide(){this.guides.dismiss();this.heldKeys.clear();this.notifyHUD();}
   public openGuide(){this.guides.openLibrary();this.heldKeys.clear();this.notifyHUD();}
   public replayGuide(topic:GuideTopic){this.guides.replay(topic);this.notifyHUD();}
@@ -2640,6 +2656,8 @@ export class GameEngine {
       return;
     }
     if (this.screen === 'loading') return;
+    // The Echo lesson owns the keyboard while it is up: Enter, Space or Esc closes it, nothing reaches play.
+    if (this.echoLessonOpen) { if (code === 'Enter' || code === 'Space' || code === 'Escape') { e.preventDefault(); this.closeEchoLesson(); } return; }
     if (this.screen === 'shop' || this.screen === 'characters') { if (code === 'Escape') this.goToLobby(); return; }
     if (this.screen === 'lobby') return;
 
@@ -2858,7 +2876,11 @@ export class GameEngine {
       return;
     }
     if (this.screen !== 'playing' || this.bossIntroduction || this.orientationBlocked || this.runeEditing || this.inventoryOpen || this.pendingBattleStart) return;
-    if (this.isPracticeGround) this.trackPractice();
+    if (this.echoLessonOpen) return;
+    if (this.isPracticeGround) {
+      this.trackPractice();
+      if (this.showHints && this.echoLessonEnabled && practiceTask(this.player.x, this.practice) === null && !this.echoLessonSeen) { this.openEchoLesson(); return; }
+    }
     // Snow Hunt: play freezes while a level-up card offer or the result panel is up.
     if (this.hunt) { if (this.hunt.choices || this.hunt.state === 'over') return; this.updateHunt(dt); }
     if(this.tutorialEnabled){
@@ -2901,7 +2923,11 @@ export class GameEngine {
     this.mana.update(dt);
     // Expire before accepting a checkpoint: arriving after zero cannot rescue a run.
     if (this.legTimeRemaining !== null && !this.tutorialClockPaused) {
+      const before = this.legTimeRemaining;
       this.legTimeRemaining = Math.max(0, this.legTimeRemaining - dt);
+      // Count the last seconds out loud: one blip at 10 s, a double blip on each of the final five.
+      const second = Math.ceil(this.legTimeRemaining);
+      if (second !== Math.ceil(before) && this.legTimeRemaining > 0 && (second <= 5 || second === 10)) sounds.playTimerTick(second <= 5);
       if ((!this.devUnlocked || this.currentLevel.id>=7) && this.legTimeRemaining <= 0.000001) {
         this.legTimeRemaining = 0;
         this.defeatReason = 'timeout';
@@ -3521,6 +3547,7 @@ export class GameEngine {
 
       this.onHUDChange({
         trailAction: trailObjective(this)?.action,
+        echoLessonOpen: this.echoLessonOpen,
         guideTopic:this.tutorialEnabled && (this.showHints || this.guides.libraryOpen) ? this.guides.active : null,
         guideLibrary:this.tutorialEnabled&&this.guides.libraryOpen,
         screen: this.screen,

@@ -66,8 +66,31 @@ function assetIndex(): Plugin {
   };
 }
 
+/**
+ * Readable text everywhere: players sit 50-80 cm from the screen and found settings, rune, shop and HUD
+ * text too small. Every CSS font size gets a 14px floor (7-13px are lifted into 14-15px, keeping their order),
+ * then body text (up to 18px) grows with the screen: 1x on a 1366px-wide window, up to 1.4x on 1900px and wider.
+ * Tiny 1-6px marks are left alone. Canvas text and inline styles are not touched.
+ */
+function readableSize(px: number) {
+  const base = px >= 7 && px < 14 ? Math.round((14 + (px - 7) / 7) * 10) / 10 : px;
+  if (px < 7 || px > 18) return `${px}px`;   // headings and big numbers are already readable; growing them breaks fixed frames
+  const r = (n: number) => Math.round(n * 100) / 100;
+  return `clamp(${base}px, ${r(base * 100 / 1366)}vw, ${r(base * 1.4)}px)`;
+}
+const readableText = {
+  postcssPlugin: 'readable-text',
+  Declaration(decl: {prop: string; value: string}) {
+    if (decl.prop === 'font-size') decl.value = decl.value.replace(/^(\d+(?:\.\d+)?)px/, (_, n) => readableSize(Number(n)));
+    // Sizes that already scale (clamp) keep their curve, but their minimum gets the same 14px floor.
+    if (decl.prop === 'font-size') decl.value = decl.value.replace(/^clamp\(\s*(\d+(?:\.\d+)?)px/, (_, n) => `clamp(${Number(n) >= 7 && Number(n) < 14 ? 14 : n}px`);
+    else if (decl.prop === 'font') decl.value = decl.value.replace(/(^|\s)(\d+(?:\.\d+)?)px(?=[\s/])/, (_, lead, n) => `${lead}${readableSize(Number(n))}`);
+  },
+};
+
 export default defineConfig(() => {
   return {
+    css: {postcss: {plugins: [readableText]}},
     plugins: [react(), tailwindcss(), audioIndex('music'), audioIndex('sfx'), assetIndex()],
     resolve: {
       alias: {

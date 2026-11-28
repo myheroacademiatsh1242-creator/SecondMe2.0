@@ -202,6 +202,25 @@ class SoundEngine {
   /** Dodge roll, with a quiet noise sweep fallback. */
   public playDodge() { if (!this.isMuted && !this.sample('dodge')) this.stoneHit(.14,1400,.12,110,45,.025); }
 
+  /** The countdown tick in a leg's last seconds: a short high blip, a double blip for the final five. */
+  public playTimerTick(urgent: boolean) {
+    if (this.isMuted) return;
+    this.initCtx();
+    if (!this.ctx || !this.effectsGain) return;
+    const t = this.ctx.currentTime;
+    const blips: readonly (readonly [number, number])[] = urgent ? [[0, 1320], [0.09, 1320]] : [[0, 880]];
+    for (const [at, freq] of blips) {
+      const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, t + at);
+      gain.gain.setValueAtTime(0.0001, t + at);
+      gain.gain.exponentialRampToValueAtTime(urgent ? 0.11 : 0.07, t + at + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + at + 0.07);
+      osc.connect(gain); gain.connect(this.effectsGain);
+      osc.start(t + at); osc.stop(t + at + 0.08);
+    }
+  }
+
   public playFootstep() {
     if (this.isMuted || this.sample('footstep')) return;
     this.initCtx();

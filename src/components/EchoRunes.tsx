@@ -73,37 +73,37 @@ export function RuneLoadoutEditor({hud,engine,close:onClose,initialSlot=0}:{hud:
  return createPortal(<div lang={vi ? 'vi' : 'en'} className={`modal-backdrop rune-loadout-backdrop forest-dialog-backdrop ${closing?'is-leaving':''}`} onClick={close}><section className={`panel rune-loadout-editor rune-pack forest-dialog${winter?' christmas-rune-editor':''}`} data-panel-art={panelArt} data-lobby-dialog role="dialog" aria-modal="true" aria-labelledby="rp-title" onClick={e=>e.stopPropagation()}>
   {winter&&<ChristmasPanelTrim still={hud.reducedMotion}/>}
   <header className="rp-head">
-   <div><h2 id="rp-title">{vi?'Rune mang theo':'Rune loadout'}</h2><p>{vi?<>① Bấm một <b>ô</b> bên trái → ② bấm <b>rune</b> trong kho để lắp vào.</>:<>① Pick a <b>slot</b> on the left → ② pick a <b>rune</b> from the collection.</>}</p></div>
+   <div><h2 id="rp-title">{vi?'Rune mang theo':'Rune loadout'}</h2><p>{vi?<>Chọn <b>ô</b>, rồi chọn <b>rune</b>.</>:<>Pick a <b>slot</b>, then a <b>rune</b>.</>}</p></div>
    <span className="rp-chip">{selected.length}/4 {vi?'ô':'slots'}</span>
    <button type="button" className="rp-close" aria-label={vi?'Đóng':'Close'} onClick={close}>×</button>
   </header>
   <FirstTip feature="runes" vi={vi}/>
   <div className="rp-main">
    <aside className="rp-loadout">
-    <h3>{vi?'ĐANG TRANG BỊ':'EQUIPPED'}</h3>
+    <h3>{vi?'Đang mang':'Equipped'}</h3>
     <ol className="rp-slots">{Array.from({length:4},(_,i)=>{const r=ECHO_RUNES.find(r=>r.id===selected[i]);const locked=i>selected.length;return <li key={i}><button type="button" aria-pressed={slot===i} disabled={locked} onClick={()=>pickSlot(i)} onMouseEnter={()=>r&&setHover(r.id)} onMouseLeave={()=>setHover(null)}>
      <b className="rp-num">{i+1}</b>
      {r?<span className="rp-stone" style={{color:r.color}}><RuneStone id={r.id}/></span>:<span className="rp-stone rp-empty" aria-hidden="true">+</span>}
      <span className="rp-text"><strong>{r?name(r):(vi?'Ô trống':'Empty slot')}</strong><small>{r?RUNE_SHORT[r.id][vi?0:1]:locked?(vi?'Lắp ô trước đó trước':'Fill the slot above first'):(vi?'Chọn rune trong kho →':'Pick a rune from the collection →')}</small></span>
     </button></li>;})}</ol>
     <div className="rp-summary">
-     <h3>{vi?'TỔNG QUAN KHI VÀO TRẬN':'IN-MATCH OVERVIEW'}</h3>
+     <h3>{vi?'Khi vào trận':'In battle'}</h3>
      {selected.length===0?<p className="rp-sum-empty">{vi?'Chưa gắn rune nào.':'No runes equipped.'}</p>:<ul>{[...new Set(selected)].map(id=>{const r=ECHO_RUNES.find(x=>x.id===id)!;const n=selected.filter(x=>x===id).length;return <li key={id}><i style={{background:r.color}}/><span>{RUNE_SHORT[id][vi?0:1]}</span><b>{vi?`${n} lần dùng`:`${n} use${n>1?'s':''}`}</b></li>;})}</ul>}
-     <small>{vi?`${selected.length} lượt kích hoạt · mỗi lượt tốn 1 ấn · cùng loại không cộng dồn`:`${selected.length} activations · each spends 1 rune · same type does not stack`}</small>
+     <small>{vi?`${selected.length} lượt dùng · 1 ấn mỗi lượt`:`${selected.length} activations · each spends 1 rune · same type does not stack`}</small>
     </div>
    </aside>
    <section className="rp-library" aria-label={vi?'Kho rune':'Rune collection'}>
-    <h3>{vi?'KHO RUNE':'COLLECTION'} <span>{vi?`Có ${ownedCount}/${ECHO_RUNES.length} loại`:`${ownedCount}/${ECHO_RUNES.length} types owned`}</span></h3>
+    <h3>{vi?'Kho rune':'Collection'} <span>{ownedCount}/{ECHO_RUNES.length}</span></h3>
     <div className="rp-grid" tabIndex={0}>{library.map(r=>{const count=hud.echoRunes?.[r.id]??0;const slots=selected.flatMap((id,i)=>id===r.id?[i+1]:[]);return <button type="button" key={r.id} className={count?'':'rp-locked'} aria-pressed={slots.length>0} onClick={()=>equipRune(r.id)} onMouseEnter={()=>setHover(r.id)} onMouseLeave={()=>setHover(null)} onFocus={()=>setHover(r.id)} onBlur={()=>setHover(null)}>
      <span className="rp-stone" style={{color:r.color}}><RuneStone id={r.id}/></span>
      <span className="rp-text"><strong>{name(r)}</strong><small>{RUNE_SHORT[r.id][vi?0:1]}</small></span>
-     <span className="rp-count">{count?`×${count}`:(vi?'Chưa có':'Locked')}</span>
+     {count>0&&<span className="rp-count">×{count}</span>}
      {slots.length>0&&<span className="rp-badge">{vi?'Ô':'Slot'} {slots.join(',')}</span>}
     </button>;})}</div>
    </section>
   </div>
-  {compare&&focused||notice?<div className={`rp-status${notice?' rp-warn':''}`} role="status" aria-live="polite">{compare&&focused?<><p>{vi?`Thay ô ${slot+1}:`:`Replace slot ${slot+1}:`}</p><p className="rp-swap"><span style={{color:focused.color}}>{name(focused)}</span> → <span style={{color:compare.color}}>{name(compare)}</span></p><div><button type="button" className="rp-confirm" onClick={()=>equipRune(compare.id,true)}>{vi?'Xác nhận thay':'Confirm swap'}</button><button type="button" onClick={()=>setCandidate(null)}>{vi?'Huỷ':'Cancel'}</button></div></>:<p>{notice||(vi?`Đang chọn ô ${slot+1}. Đổi rune không tiêu hao ấn.`:`Slot ${slot+1} selected. Swapping spends no runes.`)}</p>}</div>:  <div className="rp-detail" aria-live="polite">{shown?<><strong style={{color:shown.color}}>{name(shown)}</strong><p>{vi?shown.detailVi:shown.detailEn}</p><small>×{hud.echoRunes?.[shown.id]??0} {vi?'trong túi':'owned'}</small></>:<p>{vi?'Rê chuột lên rune để xem chi tiết.':'Hover a rune to see its details.'}</p>}</div>}
-  <footer><button type="button" disabled={!selected[slot]} onClick={()=>{engine?.setRuneSlot(slot,null);setNotice('');setCandidate(null);}}>{vi?'Gỡ ô':'Clear slot'} {slot+1}</button><small className="loadout-note">{vi?'Có đủ bản sao thì lắp trùng được · Buff cùng loại không cộng dồn':'Duplicates need enough copies · Same-type buffs do not stack'}</small><button type="button" onClick={close}>{vi?'Xong':'Done'} →</button></footer>
+  {compare&&focused||notice?<div className={`rp-status${notice?' rp-warn':''}`} role="status" aria-live="polite">{compare&&focused?<><p>{vi?`Thay ô ${slot+1}:`:`Replace slot ${slot+1}:`}</p><p className="rp-swap"><span style={{color:focused.color}}>{name(focused)}</span> → <span style={{color:compare.color}}>{name(compare)}</span></p><div><button type="button" className="rp-confirm" onClick={()=>equipRune(compare.id,true)}>{vi?'Xác nhận thay':'Confirm swap'}</button><button type="button" onClick={()=>setCandidate(null)}>{vi?'Huỷ':'Cancel'}</button></div></>:<p>{notice||(vi?`Đang chọn ô ${slot+1}. Đổi rune không tiêu hao ấn.`:`Slot ${slot+1} selected. Swapping spends no runes.`)}</p>}</div>:  <div className="rp-detail" aria-live="polite">{shown?<><strong style={{color:shown.color}}>{name(shown)}</strong><p>{vi?shown.detailVi:shown.detailEn}</p><small>×{hud.echoRunes?.[shown.id]??0} {vi?'trong túi':'owned'}</small></>:<p>{vi?'Rê chuột lên rune để xem.':'Hover a rune to see its details.'}</p>}</div>}
+  <footer><button type="button" disabled={!selected[slot]} onClick={()=>{engine?.setRuneSlot(slot,null);setNotice('');setCandidate(null);}}>{vi?'Gỡ ô':'Clear slot'} {slot+1}</button><small className="loadout-note">{vi?'Cùng loại không cộng dồn':'Duplicates need enough copies · Same-type buffs do not stack'}</small><button type="button" onClick={close}>{vi?'Xong':'Done'} →</button></footer>
  </section></div>,document.body);
 }
 

@@ -196,3 +196,31 @@ html body .modal-backdrop.modal-backdrop .rune-loadout-editor.rune-pack.panel.pa
    Long descriptions are cut to two lines (the full text is on the rune card). */
 html body .modal-backdrop.modal-backdrop .rune-loadout-editor.rune-pack>:is(.rp-detail,.rp-status){box-sizing:border-box;height:62px;min-height:62px;max-height:62px;overflow:hidden;align-items:center}
 .rune-pack .rp-detail p,.rune-pack>.rp-status p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+
+/* Text grows with the screen (vite.config.ts readableText), so on wide screens the rune pack grows too
+   instead of squeezing bigger text into 1000px. Slots column and cards widen with it. */
+@media(min-width:1400px){
+ html body .modal-backdrop.modal-backdrop .rune-loadout-editor.rune-pack.panel.panel.panel{width:min(calc(100vw - 32px),clamp(1000px,74vw,1560px))!important;max-width:none!important}
+ .rune-pack .rp-main{grid-template-columns:clamp(300px,22vw,440px) 1fr}
+ .rune-pack .rp-grid .rp-text{padding-right:clamp(18px,4vw,72px)}
+}
+
+/* Bigger type in the rune pack (it grows further with the screen, see vite.config.ts readableText). */
+html body .modal-backdrop.modal-backdrop .rune-pack.rune-pack .rp-head p{font-size:16px!important}
+html body .modal-backdrop.modal-backdrop .rune-pack.rune-pack .rp-grid strong{font-size:18px!important;line-height:1.2!important}
+html body .modal-backdrop.modal-backdrop .rune-pack.rune-pack .rp-grid small{font-size:16px!important;line-height:1.35!important}
+html body .modal-backdrop.modal-backdrop .rune-pack.rune-pack .rp-slots .rp-text strong,html body .modal-backdrop.modal-backdrop .rune-pack.rune-pack .rp-slots button>span:last-child{font-size:18px!important}
+html body .modal-backdrop.modal-backdrop .rune-pack.rune-pack .rp-summary h3,html body .modal-backdrop.modal-backdrop .rune-pack.rune-pack .rp-summary strong{font-size:18px!important}
+html body .modal-backdrop.modal-backdrop .rune-pack.rune-pack .rp-summary :is(p,small,li){font-size:16px!important;line-height:1.4!important}
+html body .modal-backdrop.modal-backdrop .rune-pack.rune-pack .rp-detail :is(p,strong){font-size:17px!important}
+html body .modal-backdrop.modal-backdrop .rune-pack.rune-pack .rp-grid .rp-count{font-size:14px!important}
+/* Headings read as sentence case; card descriptions keep to two lines (full text in the detail strip on hover). */
+html body .modal-backdrop.modal-backdrop .rune-pack.rune-pack h3{text-transform:none;letter-spacing:0;font-size:18px!important}
+html body .modal-backdrop.modal-backdrop .rune-pack.rune-pack .rp-grid small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+html body .modal-backdrop.modal-backdrop .rune-pack.rune-pack .rp-grid .rp-text{padding-right:0}
+
+/* Short windows (768px laptops): a slimmer detail strip and tighter gaps so the pack fits without the page scrolling. */
+@media(max-height:820px){
+ html body .modal-backdrop.modal-backdrop .rune-loadout-editor.rune-pack>:is(.rp-detail,.rp-status){height:50px;min-height:50px;max-height:50px}
+ html body .modal-backdrop.modal-backdrop .rune-loadout-editor.rune-pack.panel.panel.panel{gap:6px;max-height:calc(100dvh - 48px)}
+}
